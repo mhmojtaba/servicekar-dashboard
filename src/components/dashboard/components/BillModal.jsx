@@ -14,10 +14,21 @@ import { FaTimes } from "react-icons/fa";
 import { useRequests } from "@/providers/RequestsContext";
 import logo from "@/assets/images/logo.png";
 
+const invoiceAddressText = (value) => {
+	if (typeof value === "string") return value.trim();
+	if (!value || typeof value !== "object") return "";
+	return [value.addressLine, value.details, value.address, value.full_address]
+		.filter((part) => typeof part === "string" && part.trim())
+		.map((part) => part.trim())
+		.join("، ");
+};
+
 const BillModal = ({ onClose }) => {
 	const {
 		selectedRequest,
 		setSelectedRequest,
+		service,
+		operation_type,
 		invoiceData,
 		fetchInvoiceData,
 		invoiceItems,
@@ -142,6 +153,42 @@ const BillModal = ({ onClose }) => {
 	const parts = invoiceItems.filter((item) => item.type === "part");
 
 	const customerName = invoiceData.first_name + " " + invoiceData.last_name;
+	const requestService = (service || []).find(
+		(item) =>
+			String(item.id) ===
+			String(invoiceData?.id_service ?? selectedRequest?.id_service),
+	);
+	const serviceTitle =
+		invoiceData?.service_title ||
+		invoiceData?.appliance_title ||
+		selectedRequest?.service_title ||
+		selectedRequest?.appliance_title ||
+		requestService?.title ||
+		"";
+	const operationTitle =
+		invoiceData?.operation_type_title ||
+		selectedRequest?.operation_type_title ||
+		(operation_type || []).find(
+			(item) =>
+				String(item.value) ===
+				String(invoiceData?.operation_type ?? selectedRequest?.operation_type),
+		)?.label ||
+		"";
+	const requestType = [serviceTitle, operationTitle].filter(Boolean).join(" — ");
+	const customerAddress = [
+		invoiceData?.address,
+		invoiceData?.address_text,
+		selectedRequest?.address,
+		selectedRequest?.address_text,
+	]
+		.map(invoiceAddressText)
+		.find(Boolean) || "";
+	const requestDescription = [
+		invoiceData?.description,
+		invoiceData?.request_description,
+		selectedRequest?.description,
+		selectedRequest?.request_description,
+	].find((value) => typeof value === "string" && value.trim())?.trim() || "";
 
 	if (isGettingInvoiceData) {
 		return (
@@ -297,6 +344,40 @@ const BillModal = ({ onClose }) => {
                 </div> */}
 							</div>
 						</div>
+
+						{(requestType || customerAddress || requestDescription) && (
+							<section className="mb-6 rounded-xl border border-neutral-200 bg-white p-4">
+								<h3 className="mb-3 text-sm font-bold text-neutral-800">
+									جزئیات درخواست
+								</h3>
+								<dl className="grid gap-3 text-sm sm:grid-cols-2">
+									{requestType && (
+										<div>
+											<dt className="text-xs text-neutral-500">نوع درخواست</dt>
+											<dd className="mt-1 break-words font-semibold text-neutral-800">
+												{requestType}
+											</dd>
+										</div>
+									)}
+									{customerAddress && (
+										<div>
+											<dt className="text-xs text-neutral-500">آدرس مشتری</dt>
+											<dd className="mt-1 whitespace-pre-wrap break-words text-neutral-800">
+												{customerAddress}
+											</dd>
+										</div>
+									)}
+									{requestDescription && (
+										<div className="sm:col-span-2">
+											<dt className="text-xs text-neutral-500">توضیحات درخواست</dt>
+											<dd className="mt-1 whitespace-pre-wrap break-words text-neutral-800">
+												{requestDescription}
+											</dd>
+										</div>
+									)}
+								</dl>
+							</section>
+						)}
 
 						{tasks.length > 0 && (
 							<div className="mb-6">
