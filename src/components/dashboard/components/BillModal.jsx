@@ -140,6 +140,14 @@ const BillModal = ({ onClose }) => {
 
 	const tasks = invoiceItems.filter((item) => item.type === "task");
 	const parts = invoiceItems.filter((item) => item.type === "part");
+	const servicesTotal = tasks.reduce(
+		(total, task) => total + Number(task?.total_price || 0),
+		0,
+	);
+	const partsTotal = parts.reduce(
+		(total, part) => total + Number(part?.total_price || 0),
+		0,
+	);
 
 	const customerName = invoiceData.first_name + " " + invoiceData.last_name;
 
@@ -441,6 +449,30 @@ const BillModal = ({ onClose }) => {
 								</div>
 							</div>
 						)}
+
+						<div className="mb-6 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+							<h3 className="mb-3 text-base font-semibold text-neutral-900">
+								خلاصه مبالغ
+							</h3>
+							<div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+								<table className="w-full text-sm">
+									<tbody>
+										<tr className="border-b border-neutral-100">
+											<td className="px-4 py-2.5 text-neutral-500">جمع خدمات</td>
+											<td className="px-4 py-2.5 text-left font-semibold text-neutral-900">
+												{servicesTotal.toLocaleString()} تومان
+											</td>
+										</tr>
+										<tr>
+											<td className="px-4 py-2.5 text-neutral-500">جمع قطعات</td>
+											<td className="px-4 py-2.5 text-left font-semibold text-neutral-900">
+												{partsTotal.toLocaleString()} تومان
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
 
 						{invoiceData?.discount_percent ? (
 							<div className="bg-primary-50 rounded-lg p-4 h-fit">
