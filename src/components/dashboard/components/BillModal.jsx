@@ -462,8 +462,9 @@ const BillModal = ({ onClose }) => {
 
 						<div className="border-t border-neutral-200 pt-4 mb-6">
 							<div className="flex justify-between">
-								{invoiceData?.signature_img !== "" ? (
-									<div className="mb-6">
+								<div className="mb-6">
+									{invoiceData?.signature_img !== "" ? (
+										<>
 										<h4 className="text-sm font-medium text-neutral-700 mb-2">
 											امضای مشتری:
 										</h4>
@@ -479,8 +480,14 @@ const BillModal = ({ onClose }) => {
 												{invoiceData?.confirm_message}
 											</div>
 										)}
-									</div>
-								) : null}
+										</>
+									) : null}
+									{selectedRequest?.invoice_footer_text && (
+										<div className="mt-3 hidden whitespace-pre-line text-sm leading-6 text-neutral-600 sm:block">
+											{selectedRequest.invoice_footer_text}
+										</div>
+									)}
+								</div>
 								<div className="bg-primary-50 rounded-lg p-4 h-fit">
 									<div className=" font-bold text-primary-800 flex flex-col gap-2">
 										مبلغ نهایی:
@@ -495,6 +502,11 @@ const BillModal = ({ onClose }) => {
 									</div>
 								</div>
 							</div>
+							{selectedRequest?.invoice_footer_text && (
+								<div className="mt-4 whitespace-pre-line border-t border-neutral-200 pt-4 text-sm leading-6 text-neutral-600 sm:hidden">
+									{selectedRequest.invoice_footer_text}
+								</div>
+							)}
 						</div>
 					</div>
 				</div>
