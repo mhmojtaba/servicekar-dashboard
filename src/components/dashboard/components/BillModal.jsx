@@ -151,6 +151,14 @@ const BillModal = ({ onClose }) => {
 
 	const tasks = invoiceItems.filter((item) => item.type === "task");
 	const parts = invoiceItems.filter((item) => item.type === "part");
+	const servicesTotal = tasks.reduce(
+		(total, task) => total + Number(task?.total_price || 0),
+		0,
+	);
+	const partsTotal = parts.reduce(
+		(total, part) => total + Number(part?.total_price || 0),
+		0,
+	);
 
 	const customerName = invoiceData.first_name + " " + invoiceData.last_name;
 	const requestService = (service || []).find(
@@ -521,6 +529,30 @@ const BillModal = ({ onClose }) => {
 							</div>
 						)}
 
+						<div className="mb-6 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+							<h3 className="mb-3 text-base font-semibold text-neutral-900">
+								خلاصه مبالغ
+							</h3>
+							<div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+								<table className="w-full text-sm">
+									<tbody>
+										<tr className="border-b border-neutral-100">
+											<td className="px-4 py-2.5 text-neutral-500">جمع خدمات</td>
+											<td className="px-4 py-2.5 text-left font-semibold text-neutral-900">
+												{servicesTotal.toLocaleString()} تومان
+											</td>
+										</tr>
+										<tr>
+											<td className="px-4 py-2.5 text-neutral-500">جمع قطعات</td>
+											<td className="px-4 py-2.5 text-left font-semibold text-neutral-900">
+												{partsTotal.toLocaleString()} تومان
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
 						{invoiceData?.discount_percent ? (
 							<div className="bg-primary-50 rounded-lg p-4 h-fit">
 								<div className="text-xl font-bold text-primary-800">
@@ -541,8 +573,9 @@ const BillModal = ({ onClose }) => {
 
 						<div className="border-t border-neutral-200 pt-4 mb-6">
 							<div className="flex justify-between">
-								{invoiceData?.signature_img !== "" ? (
-									<div className="mb-6">
+								<div className="mb-6">
+									{invoiceData?.signature_img !== "" ? (
+										<>
 										<h4 className="text-sm font-medium text-neutral-700 mb-2">
 											امضای مشتری:
 										</h4>
@@ -558,8 +591,14 @@ const BillModal = ({ onClose }) => {
 												{invoiceData?.confirm_message}
 											</div>
 										)}
-									</div>
-								) : null}
+										</>
+									) : null}
+									{selectedRequest?.invoice_footer_text && (
+										<div className="mt-3 hidden whitespace-pre-line text-sm leading-6 text-neutral-600 sm:block">
+											{selectedRequest.invoice_footer_text}
+										</div>
+									)}
+								</div>
 								<div className="bg-primary-50 rounded-lg p-4 h-fit">
 									<div className=" font-bold text-primary-800 flex flex-col gap-2">
 										مبلغ نهایی:
@@ -574,6 +613,11 @@ const BillModal = ({ onClose }) => {
 									</div>
 								</div>
 							</div>
+							{selectedRequest?.invoice_footer_text && (
+								<div className="mt-4 whitespace-pre-line border-t border-neutral-200 pt-4 text-sm leading-6 text-neutral-600 sm:hidden">
+									{selectedRequest.invoice_footer_text}
+								</div>
+							)}
 						</div>
 					</div>
 				</div>

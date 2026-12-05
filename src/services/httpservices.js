@@ -4,8 +4,21 @@ import {
 	withBasePath,
 } from "@/config/deployment-config.mjs";
 
+const getBaseUrl = () => {
+	if (API_BASE_URL_OVERRIDE) return API_BASE_URL_OVERRIDE;
+
+	const apiPath = "/api";
+	if (process.env.NODE_ENV !== "development") {
+		return typeof window !== "undefined"
+			? `${window.location.origin}${apiPath}`
+			: `http://localhost:3000${apiPath}`;
+	}
+
+	return process.env.NEXT_PUBLIC_BASE_API_URL_HOST;
+};
+
 const app = axios.create({
-	baseURL: API_BASE_URL_OVERRIDE || "https://gostarservices.ir/api",
+	baseURL: getBaseUrl(),
 });
 
 const handleResponse = (response) => {
