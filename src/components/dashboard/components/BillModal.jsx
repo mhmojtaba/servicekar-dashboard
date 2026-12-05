@@ -183,11 +183,9 @@ const BillModal = ({ onClose }) => {
 	]
 		.map(invoiceAddressText)
 		.find(Boolean) || "";
-	const requestDescription = [
-		invoiceData?.description,
-		invoiceData?.request_description,
-		selectedRequest?.description,
-		selectedRequest?.request_description,
+	const technicianDescription = [
+		invoiceData?.technician_description,
+		selectedRequest?.technician_description,
 	].find((value) => typeof value === "string" && value.trim())?.trim() || "";
 
 	if (isGettingInvoiceData) {
@@ -345,7 +343,7 @@ const BillModal = ({ onClose }) => {
 							</div>
 						</div>
 
-						{(requestType || customerAddress || requestDescription) && (
+						{(requestType || customerAddress || technicianDescription) && (
 							<section className="mb-6 rounded-xl border border-neutral-200 bg-white p-4">
 								<h3 className="mb-3 text-sm font-bold text-neutral-800">
 									جزئیات درخواست
@@ -367,11 +365,11 @@ const BillModal = ({ onClose }) => {
 											</dd>
 										</div>
 									)}
-									{requestDescription && (
+									{technicianDescription && (
 										<div className="sm:col-span-2">
-											<dt className="text-xs text-neutral-500">توضیحات درخواست</dt>
+											<dt className="text-xs text-neutral-500">توضیحات تکنسین</dt>
 											<dd className="mt-1 whitespace-pre-wrap break-words text-neutral-800">
-												{requestDescription}
+												{technicianDescription}
 											</dd>
 										</div>
 									)}
